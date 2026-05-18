@@ -229,16 +229,15 @@ impl HrnResolver for HTTPHrnResolver {
 			if invoice.amount_milli_satoshis() != Some(amt.milli_sats()) {
 				return Err("LNURL callback response contained an invoice with the wrong amount");
 			}
+			// MDK fork: LUD-06 says the invoice MUST commit to sha256(metadata) via the `h` tag,
+			// but some real-world LNURL servers (e.g. bringin.xyz) ship a plain `d` tag instead,
+			// or commit to a different hash. Upstream rejects both cases. We accept anyway to
+			// match the permissive behavior of wallets like Strike, at the cost of losing the
+			// metadata <-> invoice binding (the user is responsible for trusting the host).
+			let _ = expected_description_hash;
 			match invoice.description() {
-				Bolt11InvoiceDescriptionRef::Hash(hash) => {
-					if hash.0.as_byte_array() != &expected_description_hash {
-						Err("Incorrect invoice description hash")
-					} else {
-						Ok(invoice)
-					}
-				},
-				Bolt11InvoiceDescriptionRef::Direct(_) => {
-					Err("BOLT 11 invoice resolved via LNURL must have a matching description hash")
+				Bolt11InvoiceDescriptionRef::Hash(_) | Bolt11InvoiceDescriptionRef::Direct(_) => {
+					Ok(invoice)
 				},
 			}
 		})
