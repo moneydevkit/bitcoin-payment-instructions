@@ -26,7 +26,7 @@ lightning = { git = "https://github.com/lightningdevkit/rust-lightning", rev = "
 bitcoin = { version = "0.32", default-features = false }
 getrandom = { version = "0.3", default-features = false, optional = true }
 dnssec-prover = { version = "0.6", default-features = false, optional = true, features = ["validation", "std", "tokio"] }
-reqwest = { version = "0.11", default-features = false, optional = true, features = ["rustls-tls-webpki-roots", "json"] }
+reqwest = { version = "0.13", default-features = false, optional = true, features = ["rustls", "webpki-roots", "json"] }
 serde = { version = "1.0", default-features = false, optional = true, features = ["derive"] }
 serde_json = { version = "1.0", default-features = false, optional = true, features = ["alloc"] }
 
